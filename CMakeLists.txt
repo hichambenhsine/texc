@@ -1,0 +1,56 @@
+﻿cmake_minimum_required(VERSION 3.20)
+project(texc VERSION 1.0.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+option(TEXC_ENABLE_SANITIZERS "Enable ASan and UBSan" OFF)
+
+if(MSVC)
+  add_compile_options(/W4 /WX)
+else()
+  add_compile_options(-Wall -Wextra -Werror -pedantic)
+endif()
+
+if(TEXC_ENABLE_SANITIZERS)
+  if(MSVC)
+    message(WARNING "Sanitizers option is primarily supported with GCC/Clang")
+  else()
+    add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
+    add_link_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
+  endif()
+endif()
+
+include(FetchContent)
+FetchContent_Declare(
+  googletest
+  URL https://github.com/google/googletest/archive/refs/tags/v1.14.0.zip
+)
+set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(googletest)
+
+add_library(texc_core STATIC
+  src/domain/project.cpp
+  src/domain/diagnostic.cpp
+)
+target_include_directories(texc_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+
+add_library(texc_adapters STATIC
+  src/adapters/outbound/placeholder.cpp
+)
+target_include_directories(texc_adapters PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(texc_adapters PUBLIC texc_core)
+
+add_executable(texc src/main.cpp)
+target_link_libraries(texc PRIVATE texc_adapters texc_core)
+
+enable_testing()
+add_executable(texc_tests
+  tests/unit/smoke_test.cpp
+)
+target_link_libraries(texc_tests PRIVATE texc_adapters texc_core GTest::gtest_main)
+target_include_directories(texc_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
+include(GoogleTest)
+gtest_discover_tests(texc_tests)
