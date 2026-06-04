@@ -49,6 +49,7 @@ target_link_libraries(texc PRIVATE texc_adapters texc_core)
 enable_testing()
 add_executable(texc_tests
   tests/unit/smoke_test.cpp
+  tests/unit/domain_project_test.cpp
 )
 target_link_libraries(texc_tests PRIVATE texc_adapters texc_core GTest::gtest_main)
 target_include_directories(texc_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
