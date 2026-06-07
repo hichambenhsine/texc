@@ -34,6 +34,7 @@ FetchContent_MakeAvailable(googletest)
 add_library(texc_core STATIC
   src/domain/project.cpp
   src/domain/diagnostic.cpp
+  src/domain/toml_parser.cpp
 )
 target_include_directories(texc_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
@@ -53,6 +54,7 @@ add_executable(texc_tests
   tests/unit/in_memory_fs_test.cpp
   tests/unit/fake_process_runner_test.cpp
   tests/unit/fake_ports_test.cpp
+  tests/unit/toml_parser_test.cpp
 )
 target_link_libraries(texc_tests PRIVATE texc_adapters texc_core GTest::gtest_main)
 target_include_directories(texc_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
