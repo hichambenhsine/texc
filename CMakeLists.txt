@@ -37,6 +37,7 @@ add_library(texc_core STATIC
   src/domain/toml_parser.cpp
   src/domain/template_engine.cpp
   src/domain/log_parser.cpp
+  src/domain/tex_analyzer.cpp
 )
 target_include_directories(texc_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
@@ -59,6 +60,7 @@ add_executable(texc_tests
   tests/unit/toml_parser_test.cpp
   tests/unit/template_engine_test.cpp
   tests/unit/log_parser_test.cpp
+  tests/unit/tex_analyzer_test.cpp
 )
 target_link_libraries(texc_tests PRIVATE texc_adapters texc_core GTest::gtest_main)
 target_include_directories(texc_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
