@@ -42,7 +42,7 @@ add_library(texc_core STATIC
 target_include_directories(texc_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 add_library(texc_adapters STATIC
-  src/adapters/outbound/placeholder.cpp
+  src/adapters/outbound/local_fs.cpp
 )
 target_include_directories(texc_adapters PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(texc_adapters PUBLIC texc_core)
@@ -61,6 +61,7 @@ add_executable(texc_tests
   tests/unit/template_engine_test.cpp
   tests/unit/log_parser_test.cpp
   tests/unit/tex_analyzer_test.cpp
+  tests/integration/local_fs_test.cpp
 )
 target_link_libraries(texc_tests PRIVATE texc_adapters texc_core GTest::gtest_main)
 target_include_directories(texc_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
