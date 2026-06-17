@@ -45,6 +45,7 @@ add_library(texc_adapters STATIC
   src/adapters/outbound/local_fs.cpp
   src/adapters/outbound/subprocess_runner.cpp
   src/adapters/outbound/terminal_console.cpp
+  src/adapters/outbound/disk_template_source.cpp
 )
 target_include_directories(texc_adapters PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(texc_adapters PUBLIC texc_core)
@@ -63,6 +64,7 @@ add_executable(texc_tests
   tests/unit/template_engine_test.cpp
   tests/unit/log_parser_test.cpp
   tests/unit/tex_analyzer_test.cpp
+  tests/unit/disk_template_source_test.cpp
   tests/integration/local_fs_test.cpp
   tests/integration/subprocess_runner_test.cpp
 )
