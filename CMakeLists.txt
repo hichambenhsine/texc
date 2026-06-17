@@ -44,6 +44,7 @@ target_include_directories(texc_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 add_library(texc_adapters STATIC
   src/adapters/outbound/local_fs.cpp
   src/adapters/outbound/subprocess_runner.cpp
+  src/adapters/outbound/terminal_console.cpp
 )
 target_include_directories(texc_adapters PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(texc_adapters PUBLIC texc_core)
