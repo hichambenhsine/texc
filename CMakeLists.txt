@@ -38,6 +38,7 @@ add_library(texc_core STATIC
   src/domain/template_engine.cpp
   src/domain/log_parser.cpp
   src/domain/tex_analyzer.cpp
+  src/app/create_project.cpp
 )
 target_include_directories(texc_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
@@ -65,6 +66,7 @@ add_executable(texc_tests
   tests/unit/log_parser_test.cpp
   tests/unit/tex_analyzer_test.cpp
   tests/unit/disk_template_source_test.cpp
+  tests/unit/create_project_service_test.cpp
   tests/integration/local_fs_test.cpp
   tests/integration/subprocess_runner_test.cpp
 )
