@@ -42,6 +42,7 @@ add_library(texc_core STATIC
   src/app/init_project.cpp
   src/app/add_component.cpp
   src/app/manage_component.cpp
+  src/app/build_project.cpp
 )
 target_include_directories(texc_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
@@ -73,6 +74,7 @@ add_executable(texc_tests
   tests/unit/init_project_service_test.cpp
   tests/unit/add_component_service_test.cpp
   tests/unit/manage_component_service_test.cpp
+  tests/unit/build_project_service_test.cpp
   tests/integration/local_fs_test.cpp
   tests/integration/subprocess_runner_test.cpp
 )
