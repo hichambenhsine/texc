@@ -45,6 +45,9 @@ add_library(texc_core STATIC
   src/app/build_project.cpp
   src/app/clean_project.cpp
   src/app/watch_project.cpp
+  src/app/doctor_service.cpp
+  src/app/stats_service.cpp
+  src/app/open_service.cpp
 )
 target_include_directories(texc_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
@@ -79,6 +82,9 @@ add_executable(texc_tests
   tests/unit/build_project_service_test.cpp
   tests/unit/clean_project_service_test.cpp
   tests/unit/watch_project_service_test.cpp
+  tests/unit/doctor_service_test.cpp
+  tests/unit/stats_service_test.cpp
+  tests/unit/open_service_test.cpp
   tests/integration/local_fs_test.cpp
   tests/integration/subprocess_runner_test.cpp
 )
