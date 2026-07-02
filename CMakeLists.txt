@@ -56,8 +56,9 @@ add_library(texc_adapters STATIC
   src/adapters/outbound/subprocess_runner.cpp
   src/adapters/outbound/terminal_console.cpp
   src/adapters/outbound/disk_template_source.cpp
+  src/adapters/inbound/cli/cli_app.cpp
 )
-target_include_directories(texc_adapters PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(texc_adapters PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(texc_adapters PUBLIC texc_core)
 
 add_executable(texc src/main.cpp)
@@ -85,10 +86,11 @@ add_executable(texc_tests
   tests/unit/doctor_service_test.cpp
   tests/unit/stats_service_test.cpp
   tests/unit/open_service_test.cpp
+  tests/unit/cli_app_test.cpp
   tests/integration/local_fs_test.cpp
   tests/integration/subprocess_runner_test.cpp
 )
 target_link_libraries(texc_tests PRIVATE texc_adapters texc_core GTest::gtest_main)
-target_include_directories(texc_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
+target_include_directories(texc_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests ${CMAKE_CURRENT_SOURCE_DIR}/src)
 include(GoogleTest)
 gtest_discover_tests(texc_tests)
