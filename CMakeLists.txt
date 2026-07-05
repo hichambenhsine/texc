@@ -62,6 +62,8 @@ add_library(texc_adapters STATIC
   src/adapters/inbound/cli/commands/add_command.cpp
   src/adapters/inbound/cli/commands/remove_command.cpp
   src/adapters/inbound/cli/commands/rename_command.cpp
+  src/adapters/inbound/cli/commands/build_command.cpp
+  src/adapters/inbound/cli/commands/clean_command.cpp
 )
 target_include_directories(texc_adapters PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(texc_adapters PUBLIC texc_core)
@@ -95,6 +97,7 @@ add_executable(texc_tests
   tests/unit/new_init_command_test.cpp
   tests/unit/add_command_test.cpp
   tests/unit/remove_rename_command_test.cpp
+  tests/unit/build_clean_command_test.cpp
   tests/integration/local_fs_test.cpp
   tests/integration/subprocess_runner_test.cpp
 )
