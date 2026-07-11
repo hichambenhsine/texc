@@ -115,7 +115,7 @@ CreateProjectResult CreateProjectService::create(const CreateProjectRequest& req
     texc::domain::ProjectConfig cfg;
     cfg.name = r.name;
     cfg.doc_class = r.doc_class;
-    cfg.compiler = "pdflatex";
+    cfg.compiler = r.compiler.empty() ? "pdflatex" : r.compiler;
     cfg.main = "main.tex";
     cfg.build_dir = "build";
     fs_.write_text(join_path(project_dir, "texc.toml"), make_texc_toml(cfg));
@@ -124,3 +124,4 @@ CreateProjectResult CreateProjectService::create(const CreateProjectRequest& req
 }
 
 } // namespace texc::app
+

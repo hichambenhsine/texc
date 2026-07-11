@@ -105,8 +105,11 @@ add_executable(texc_tests
   tests/unit/utility_commands_test.cpp
   tests/integration/local_fs_test.cpp
   tests/integration/subprocess_runner_test.cpp
+  tests/integration/cli_e2e_test.cpp
 )
 target_link_libraries(texc_tests PRIVATE texc_adapters texc_core GTest::gtest_main)
 target_include_directories(texc_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_compile_definitions(texc_tests PRIVATE TEXC_BIN="$<TARGET_FILE:texc>")
+add_dependencies(texc_tests texc)
 include(GoogleTest)
 gtest_discover_tests(texc_tests)

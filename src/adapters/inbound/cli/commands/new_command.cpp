@@ -3,8 +3,8 @@
 
 namespace texc::cli {
 
-NewCommand::NewCommand(texc::app::CreateProjectService& svc, texc::ports::IFileSystem& fs)
-    : svc_(svc), fs_(fs) {}
+NewCommand::NewCommand(texc::app::CreateProjectService& svc, texc::ports::IFileSystem& fs, NewCommandDefaults defaults)
+    : svc_(svc), fs_(fs), defaults_(std::move(defaults)) {}
 
 static bool take_value(const std::vector<std::string>& args, size_t& i, std::string& out) {
     if (i + 1 >= args.size()) return false;
@@ -16,6 +16,12 @@ int NewCommand::execute(const std::vector<std::string>& args) {
     texc::app::CreateProjectRequest req;
     req.root_dir = fs_.current_path();
     req.date = "2026-01-01";
+    req.author = defaults_.author;
+    req.compiler = defaults_.compiler.empty() ? "pdflatex" : defaults_.compiler;
+    if (!defaults_.doc_class.empty()) {
+        auto dc = texc::domain::document_class_from_string(defaults_.doc_class);
+        if (dc != texc::domain::DocumentClass::Unknown) req.doc_class = dc;
+    }
 
     std::vector<std::string> positional;
     for (size_t i = 0; i < args.size(); ++i) {
@@ -31,8 +37,10 @@ int NewCommand::execute(const std::vector<std::string>& args) {
         } else if (a == "--template") {
             std::string v; if (!take_value(args, i, v)) { std::cerr << "Missing value for --template\n"; return 2; }
             req.template_name = v;
+        } else if (a == "--compiler") {
+            std::string v; if (!take_value(args, i, v)) { std::cerr << "Missing value for --compiler\n"; return 2; }
+            req.compiler = v;
         } else if (a == "--sections") {
-            // consume until next flag or end
             while (i + 1 < args.size() && args[i + 1].rfind("--", 0) != 0 && args[i + 1] != "-i") {
                 req.sections.push_back(args[++i]);
             }

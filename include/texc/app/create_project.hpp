@@ -14,6 +14,7 @@ struct CreateProjectRequest {
     std::string author;
     std::string template_name; // empty => derive from doc_class
     texc::domain::DocumentClass doc_class = texc::domain::DocumentClass::Article;
+    std::string compiler = "pdflatex";
     std::vector<std::string> sections;
     std::vector<std::string> chapters;
     bool interactive = false;
