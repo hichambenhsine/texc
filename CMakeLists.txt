@@ -8,12 +8,6 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(TEXC_ENABLE_SANITIZERS "Enable ASan and UBSan" OFF)
 
-if(MSVC)
-  add_compile_options(/W4 /WX)
-else()
-  add_compile_options(-Wall -Wextra -Werror -pedantic)
-endif()
-
 if(TEXC_ENABLE_SANITIZERS)
   if(MSVC)
     message(WARNING "Sanitizers option is primarily supported with GCC/Clang")
@@ -23,6 +17,14 @@ if(TEXC_ENABLE_SANITIZERS)
   endif()
 endif()
 
+function(texc_apply_warnings target)
+  if(MSVC)
+    target_compile_options(${target} PRIVATE /W4 /WX)
+  else()
+    target_compile_options(${target} PRIVATE -Wall -Wextra -Werror -pedantic)
+  endif()
+endfunction()
+
 include(FetchContent)
 FetchContent_Declare(
   googletest
@@ -30,6 +32,15 @@ FetchContent_Declare(
 )
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
+
+foreach(_gtest_target IN ITEMS gtest gtest_main)
+  if(TARGET ${_gtest_target})
+    get_target_property(_gtest_includes ${_gtest_target} INTERFACE_INCLUDE_DIRECTORIES)
+    if(_gtest_includes)
+      set_target_properties(${_gtest_target} PROPERTIES INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "${_gtest_includes}")
+    endif()
+  endif()
+endforeach()
 
 add_library(texc_core STATIC
   src/domain/project.cpp
@@ -50,6 +61,7 @@ add_library(texc_core STATIC
   src/app/open_service.cpp
 )
 target_include_directories(texc_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+texc_apply_warnings(texc_core)
 
 add_library(texc_adapters STATIC
   src/adapters/outbound/local_fs.cpp
@@ -70,9 +82,11 @@ add_library(texc_adapters STATIC
 )
 target_include_directories(texc_adapters PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(texc_adapters PUBLIC texc_core)
+texc_apply_warnings(texc_adapters)
 
 add_executable(texc src/main.cpp)
 target_link_libraries(texc PRIVATE texc_adapters texc_core)
+texc_apply_warnings(texc)
 
 enable_testing()
 add_executable(texc_tests
@@ -111,5 +125,6 @@ target_link_libraries(texc_tests PRIVATE texc_adapters texc_core GTest::gtest_ma
 target_include_directories(texc_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_compile_definitions(texc_tests PRIVATE TEXC_BIN="$<TARGET_FILE:texc>")
 add_dependencies(texc_tests texc)
+texc_apply_warnings(texc_tests)
 include(GoogleTest)
 gtest_discover_tests(texc_tests)
