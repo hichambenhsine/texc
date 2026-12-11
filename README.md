@@ -1,109 +1,93 @@
-﻿# texc
+﻿<div align="center">
 
-[![CI](https://github.com/hicham/texc/actions/workflows/ci.yml/badge.svg)](https://github.com/hicham/texc/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+# `texc`
+
+**A fast, extensible C++20 CLI for scaffolding, managing, and building LaTeX projects.**
+
 [![C++20](https://img.shields.io/badge/C%2B%2B-20-blue.svg)](CMakeLists.txt)
 [![CMake](https://img.shields.io/badge/CMake-3.20%2B-064F8C.svg)](CMakeLists.txt)
-`texc` is a C++20 command-line tool for creating, organizing, and building LaTeX projects. Version 1.0.0 provides project scaffolding, component management, build orchestration, diagnostics parsing, template management, and environment checks through a small pragmatic hexagonal architecture.
+[![Platforms](https://img.shields.io/badge/Platforms-Linux%20%7C%20macOS%20%7C%20Windows-brightgreen.svg)](.github/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-## Demo
+</div>
 
-![texc demo](docs/demo.gif)
+---
 
-## Features
+![texc demo](docs/demo_v1.0.gif)
 
-- Project creation and initialization:
-  - `texc new <name>` creates a project directory with `main.tex`, `texc.toml`, `sections/`, `chapters/`, `assets/`, `build/`, and `.gitignore`.
-  - `texc init` creates a `texc.toml` in an existing LaTeX directory and infers the main `.tex` file.
-- Component management:
-  - `texc add section <name>` / `texc add chapter <name>` creates a file and inserts an include into the main document.
-  - `texc add bib` creates `references.bib` and wires bibliography configuration.
-  - `texc add pkg <name>` adds a `\usepackage{...}` line.
-  - `texc add figure <path>` inserts a figure snippet.
-  - `texc remove section|chapter <name>` and `texc rename section|chapter <old> <new>` update files and references.
-- Build and maintenance:
-  - `texc build` loads `texc.toml`, runs optional pre/post hooks, creates the build directory, invokes the configured compiler, performs multi-pass/bibliography reruns when needed, and prints parsed diagnostics.
-  - `texc clean` removes common LaTeX auxiliary files; `--all` also removes the build directory contents.
-  - `texc watch [--once] [--interval-ms N]` polls project sources and rebuilds on changes.
-  - `texc open` opens the built PDF with the platform default viewer.
-- Tooling and inspection:
-  - `texc templates` lists built-in and user templates.
-  - `texc doctor` checks for common TeX tools (`pdflatex`, `xelatex`, `lualatex`, `latexmk`, `biber`, `bibtex`).
-  - `texc stats` reports word/section/chapter/file/TODO counts.
-  - `texc completions <bash|zsh|fish>` prints shell completion scripts.
-- Extensibility:
-  - Unknown commands fall back to external executables named `texc-<command>` from `~/.config/texc/plugins/` or `$PATH`.
+---
 
-## Build
+## Why `texc`?
 
-Requirements:
+Writing LaTeX usually means copying old folders, manually wiring `\input{}` / `\usepackage{}` lines, cluttering directories with `.aux`/`.log`/`.toc` files, and digging through 500 lines of compiler output to find one missing brace.
 
-- CMake 3.20 or newer
-- A C++20 compiler (GCC/Clang/MSVC)
-- Internet access on first configure to fetch GoogleTest via CMake `FetchContent`
+`texc` gives LaTeX a modern developer workflow (like `cargo` or `git`) in a single native C++20 binary:
+- **Zero-boilerplate scaffolding** with `texc new` and `texc init`
+- **Safe incremental editing** (`add`, `remove`, `rename`) that keeps `main.tex` in sync
+- **Smart builds** with out-of-source `build/` isolation, automatic multi-pass + `biber`/`bibtex` orchestration, and clean colorized error diagnostics
+- **Extensible by design** via user templates, build hooks, and `texc-<plugin>` external commands
 
-Configure and build:
+---
+
+## Quick Start
 
 ```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build -j
-```
+# 1. Create a new project
+texc new mypaper --class article --author "Alice" --sections introduction methods
 
-Debug build with sanitizers (GCC/Clang):
-
-```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DTEXC_ENABLE_SANITIZERS=ON
-cmake --build build -j
-```
-
-The sanitizer option enables AddressSanitizer and UndefinedBehaviorSanitizer with `-fsanitize=address,undefined -fno-omit-frame-pointer`.
-
-## Test
-
-Run the full test suite with CTest:
-
-```bash
-ctest --test-dir build --output-on-failure
-```
-
-The default test binary includes unit tests (domain, ports fakes, application services, CLI commands) and integration tests (local filesystem, subprocess runner, and end-to-end CLI flow in an isolated temporary directory).
-
-## Run
-
-Show CLI help:
-
-```bash
-./build/texc --help
-```
-
-Create and build a project:
-
-```bash
-./build/texc new mypaper --class article --author "Alice"
+# 2. Manage sections, packages, and bibliography safely
 cd mypaper
-../build/texc add section introduction
-../build/texc build
+texc add section results
+texc add pkg amsmath
+texc add bib
+
+# 3. Compile with clean diagnostics & out-of-source build/
+texc build
+
+# 4. Inspect stats or clean temporary artifacts
+texc stats
+texc clean
 ```
 
-## Configuration
+---
 
-Global defaults are read from:
+## Command Reference
 
-```text
-~/.config/texc/config.toml
-```
+| Command | Description |
+| :--- | :--- |
+| `texc new <name>` | Scaffold a project (`--class`, `--sections`, `--chapters`, `--author`, `--template`, `-i`) |
+| `texc init` | Initialize `texc.toml` in an existing LaTeX directory |
+| `texc add <type> <target>` | Add `section`, `chapter`, `bib`, `pkg`, or `figure` and update `main.tex` |
+| `texc remove <type> <name>` | Remove a `section` or `chapter` and strip its `\input`/`\include` |
+| `texc rename <type> <old> <new>` | Rename a `section` or `chapter` and update references |
+| `texc build` | Run hooks, compile into `build/`, auto-rerun if needed, and format diagnostics |
+| `texc clean [--all]` | Remove auxiliary artifacts (`--all` also clears the output directory) |
+| `texc watch [--once] [--interval-ms N]` | Watch sources and rebuild automatically on changes |
+| `texc open` | Open the compiled PDF in the OS default viewer |
+| `texc templates` | List built-in and custom user templates |
+| `texc doctor` | Check installed TeX tools (`pdflatex`, `xelatex`, `lualatex`, `latexmk`, `biber`, `bibtex`) |
+| `texc stats` | Report stripped word count, files, sections, chapters, and `TODO`/`FIXME` count |
+| `texc completions <bash\|zsh\|fish>` | Generate shell autocompletion scripts |
 
-Supported keys:
+---
 
-```toml
-author = "Your Name"
-compiler = "pdflatex"
-doc_class = "article"
-editor = "code"
-```
+## Architecture
 
-Project configuration is stored in `texc.toml`:
+`texc` is structured using **Pragmatic Hexagonal Architecture (Ports & Adapters)** to keep core logic independent from disk, subprocesses, and terminal I/O:
 
+| Layer | Target | Responsibility |
+| :--- | :--- | :--- |
+| **Domain & App Core** | `texc_core` | Pure C++20 models, custom TOML parser, template engine, LaTeX log parser, `.tex` analyzer, and use-case services (zero OS/I/O dependencies) |
+| **Ports** | `texc_core` | Minimal boundary interfaces: `IFileSystem`, `IProcessRunner`, `ITemplateSource`, `IConsole` |
+| **Adapters & CLI** | `texc_adapters` | Cross-platform `std::filesystem`, POSIX/Win32 subprocess runner, disk templates, pluggable `ICommand` registry, and `texc-<cmd>` plugin routing |
+
+Because all I/O sits behind ports, the core suite runs deterministically in-memory (`InMemoryFileSystem`, `FakeProcessRunner`) without touching disk or requiring a local LaTeX installation. See [ARCHITECTURE.md](ARCHITECTURE.md) for details.
+
+---
+
+## Configuration & Extensibility
+
+### Project Config (`texc.toml`)
 ```toml
 name = "mypaper"
 doc_class = "article"
@@ -115,39 +99,50 @@ pre_build = []
 post_build = []
 ```
 
-## Templates
-
-Built-in templates: `article`, `report`, `book`, `beamer`, `letter`, `cv`.
-
-User templates are discovered from:
-
-```text
-~/.config/texc/templates/<name>/main.tex
+### Global Defaults (`~/.config/texc/config.toml`)
+```toml
+author = "Your Name"
+compiler = "pdflatex"
+doc_class = "article"
+editor = "code"
 ```
 
-An optional `template.toml` may provide `description`. User templates with the same name override built-ins.
+### Custom Templates & Plugins
+* **Templates:** Built-in presets (`article`, `report`, `book`, `beamer`, `letter`, `cv`). Drop custom folders into `~/.config/texc/templates/<name>/main.tex` (with optional `template.toml`) supporting `{{TITLE}}`, `{{AUTHOR}}`, `{{DATE}}`, `{{CLASS}}`, and `{{PROJECT_NAME}}`.
+* **External Plugins (Git-style):** Any executable named `texc-<cmd>` in `~/.config/texc/plugins/` or `$PATH` is automatically runnable as `texc <cmd>`.
 
-Template placeholders:
+---
 
-- `{{TITLE}}`
-- `{{AUTHOR}}`
-- `{{DATE}}`
-- `{{CLASS}}`
-- `{{PROJECT_NAME}}`
+## Building from Source
 
-## Project Layout
+### Requirements
+* **CMake** ≥ 3.20
+* **C++20 compiler** (GCC 11+, Clang 14+, Apple Clang, or MSVC 2022+)
+* Internet access on first configure (fetches GoogleTest via CMake `FetchContent`)
 
-```text
-include/texc/        Public headers (domain, ports, app, adapters)
-src/domain/          Core domain logic and parsers
-src/app/             Application services / use cases
-src/adapters/        Outbound adapters and inbound CLI
-tests/unit/          Unit tests with in-memory fakes
-tests/integration/   Adapter and end-to-end CLI tests
+### Linux / macOS
+```bash
+# Release build
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+
+# Debug build with AddressSanitizer + UndefinedBehaviorSanitizer
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DTEXC_ENABLE_SANITIZERS=ON
+cmake --build build -j
+
+# Run unit & integration tests
+ctest --test-dir build --output-on-failure
 ```
 
-See `ARCHITECTURE.md` for design details.
+### Windows (MSVC)
+```powershell
+cmake -S . -B build
+cmake --build build --config Release -j 4
+ctest --test-dir build -C Release --output-on-failure
+```
+
+---
+
 ## License
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
-
+Licensed under the [MIT License](LICENSE).
