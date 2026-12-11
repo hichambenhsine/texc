@@ -62,8 +62,12 @@ std::int64_t LocalFileSystem::last_write_time_epoch_seconds(const std::string& p
     std::error_code ec;
     auto ftime = fs::last_write_time(fs::path(path), ec);
     if (ec) return 0;
-    auto sctp = std::chrono::time_point_cast<std::chrono::seconds>(std::chrono::file_clock::to_sys(ftime));
-    return sctp.time_since_epoch().count();
+    const auto sys_now = std::chrono::system_clock::now();
+    const auto file_now = fs::file_time_type::clock::now();
+    const auto sctp = std::chrono::time_point_cast<std::chrono::seconds>(
+        (ftime - file_now) + sys_now
+    );
+    return static_cast<std::int64_t>(sctp.time_since_epoch().count());
 }
 
 bool LocalFileSystem::remove_file(const std::string& path) {
