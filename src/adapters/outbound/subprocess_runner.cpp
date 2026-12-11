@@ -10,6 +10,9 @@
   #ifndef NOMINMAX
     #define NOMINMAX
   #endif
+  #ifndef WIN32_LEAN_AND_MEAN
+    #define WIN32_LEAN_AND_MEAN
+  #endif
   #include <windows.h>
 #else
   #include <sys/types.h>
@@ -35,22 +38,9 @@ static std::string quote_arg_windows(const std::string& arg) {
     out += "\"";
     return out;
 }
-#endif
 
-texc::ports::ProcessResult SubprocessRunner::run(const texc::ports::ProcessSpec& spec) {
+static texc::ports::ProcessResult run_windows_command(const std::string& cmd, const std::string& working_directory) {
     texc::ports::ProcessResult result;
-    if (spec.program.empty()) {
-        result.exit_code = 127;
-        result.output = "empty program";
-        return result;
-    }
-
-#if defined(_WIN32)
-    std::string cmd = quote_arg_windows(spec.program);
-    for (const auto& a : spec.args) {
-        cmd += " ";
-        cmd += quote_arg_windows(a);
-    }
 
     SECURITY_ATTRIBUTES sa;
     sa.nLength = sizeof(SECURITY_ATTRIBUTES);
@@ -77,14 +67,14 @@ texc::ports::ProcessResult SubprocessRunner::run(const texc::ports::ProcessSpec&
 
     std::vector<char> cmdBuf(cmd.begin(), cmd.end());
     cmdBuf.push_back('\0');
-    const char* cwd = spec.working_directory.empty() ? NULL : spec.working_directory.c_str();
+    const char* cwd = working_directory.empty() ? NULL : working_directory.c_str();
 
     BOOL ok = CreateProcessA(NULL, cmdBuf.data(), NULL, NULL, TRUE, 0, NULL, cwd, &si, &pi);
     CloseHandle(writePipe);
     if (!ok) {
         CloseHandle(readPipe);
         result.exit_code = 127;
-        result.output = "CreateProcess failed for: " + spec.program;
+        result.output = "CreateProcess failed";
         return result;
     }
 
@@ -100,6 +90,42 @@ texc::ports::ProcessResult SubprocessRunner::run(const texc::ports::ProcessSpec&
     result.exit_code = static_cast<int>(exitCode);
     CloseHandle(pi.hProcess);
     CloseHandle(pi.hThread);
+    return result;
+}
+#endif
+
+texc::ports::ProcessResult SubprocessRunner::run(const texc::ports::ProcessSpec& spec) {
+    texc::ports::ProcessResult result;
+    if (spec.program.empty()) {
+        result.exit_code = 127;
+        result.output = "empty program";
+        return result;
+    }
+
+#if defined(_WIN32)
+    std::string cmd = quote_arg_windows(spec.program);
+    for (const auto& a : spec.args) {
+        cmd += " ";
+        cmd += quote_arg_windows(a);
+    }
+
+    result = run_windows_command(cmd, spec.working_directory);
+    if (result.exit_code == 127) {
+        // Fallback for .cmd/.bat scripts that CreateProcess cannot resolve directly.
+        std::string comspec = "cmd.exe";
+        const char* comspec_env = std::getenv("ComSpec");
+        if (comspec_env != nullptr && comspec_env[0] != '\0') {
+            comspec = comspec_env;
+        }
+        std::string cmdline = quote_arg_windows(comspec) + " /C " + cmd;
+        texc::ports::ProcessResult fallback = run_windows_command(cmdline, spec.working_directory);
+        if (fallback.exit_code == 0 || fallback.output != "CreateProcess failed") {
+            return fallback;
+        }
+    }
+    if (result.exit_code == 127 && result.output == "CreateProcess failed") {
+        result.output = "CreateProcess failed for: " + spec.program;
+    }
     return result;
 #else
     int pipefd[2];
