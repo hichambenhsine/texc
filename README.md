@@ -1,6 +1,14 @@
 ﻿# texc
 
+[![CI](https://github.com/hicham/texc/actions/workflows/ci.yml/badge.svg)](https://github.com/hicham/texc/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![C++20](https://img.shields.io/badge/C%2B%2B-20-blue.svg)](CMakeLists.txt)
+[![CMake](https://img.shields.io/badge/CMake-3.20%2B-064F8C.svg)](CMakeLists.txt)
 `texc` is a C++20 command-line tool for creating, organizing, and building LaTeX projects. Version 1.0.0 provides project scaffolding, component management, build orchestration, diagnostics parsing, template management, and environment checks through a small pragmatic hexagonal architecture.
+
+## Demo
+
+![texc demo](docs/demo.gif)
 
 ## Features
 
@@ -139,3 +147,7 @@ tests/integration/   Adapter and end-to-end CLI tests
 ```
 
 See `ARCHITECTURE.md` for design details.
+## License
+
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+
